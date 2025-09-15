@@ -1,0 +1,810 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hawks Photo Booth</title>
+    <style>
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #001f3f 0%, #003366 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            color: white;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 3rem;
+            font-weight: bold;
+            color: #32ff32;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .photo-booth-container {
+            background: rgba(255,255,255,0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+            max-width: 800px;
+            width: 100%;
+        }
+
+        .camera-section {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        #video {
+            width: 100%;
+            max-width: 640px;
+            height: 480px;
+            border-radius: 15px;
+            border: 4px solid #32ff32;
+            background: #000;
+            object-fit: cover;
+        }
+
+        .controls {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            align-items: center;
+            margin-top: 20px;
+        }
+
+        .name-input-section {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .role-selector {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .role-btn {
+            padding: 10px 20px;
+            border: 2px solid #32ff32;
+            background: transparent;
+            color: white;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-weight: bold;
+        }
+
+        .role-btn.active {
+            background: #32ff32;
+            color: #001f3f;
+        }
+
+        .role-btn:hover {
+            background: rgba(50, 255, 50, 0.2);
+        }
+
+        input[type="text"] {
+            padding: 15px;
+            border: none;
+            border-radius: 10px;
+            font-size: 1.1rem;
+            text-align: center;
+            background: rgba(255,255,255,0.9);
+            color: #333;
+        }
+
+        input[type="text"]:focus {
+            outline: 3px solid #32ff32;
+        }
+
+        .capture-btn {
+            padding: 15px 40px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            background: linear-gradient(45deg, #32ff32, #66ff66);
+            color: #001f3f;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(50, 255, 50, 0.4);
+        }
+
+        .capture-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(50, 255, 50, 0.6);
+        }
+
+        .capture-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .upload-options {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-bottom: 20px;
+        }
+
+        .start-camera-btn, .upload-btn {
+            padding: 12px 30px;
+            font-size: 1.1rem;
+            background: #28a745;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+        }
+
+        .start-camera-btn:hover, .upload-btn:hover {
+            background: #218838;
+        }
+
+        .upload-btn {
+            background: #007bff;
+        }
+
+        .upload-btn:hover {
+            background: #0056b3;
+        }
+
+        .photo-gallery {
+            margin-top: 30px;
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            gap: 15px;
+        }
+
+        .photo-item {
+            background: rgba(255,255,255,0.1);
+            border-radius: 10px;
+            padding: 10px;
+            text-align: center;
+        }
+
+        .photo-item img {
+            width: 100%;
+            height: 150px;
+            object-fit: cover;
+            border-radius: 8px;
+            margin-bottom: 8px;
+        }
+
+        .photo-info {
+            font-size: 0.9rem;
+            opacity: 0.9;
+        }
+
+        .delete-btn {
+            position: absolute;
+            top: 5px;
+            right: 5px;
+            width: 25px;
+            height: 25px;
+            border: none;
+            border-radius: 50%;
+            background: rgba(220, 53, 69, 0.9);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.2s ease;
+            z-index: 10;
+        }
+
+        .delete-btn:hover {
+            background: #dc3545;
+            transform: scale(1.1);
+        }
+
+        .countdown {
+            font-size: 4rem;
+            font-weight: bold;
+            color: #32ff32;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.5);
+            margin: 20px 0;
+        }
+
+        .flash {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: white;
+            opacity: 0;
+            pointer-events: none;
+            z-index: 9999;
+        }
+
+        .flash.active {
+            opacity: 0.8;
+        }
+
+        .status {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .status.success {
+            background: rgba(40, 167, 69, 0.2);
+            border: 1px solid #28a745;
+        }
+
+        .status.error {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+        }
+
+        @media (max-width: 768px) {
+            .logo {
+                font-size: 2rem;
+            }
+            
+            #video {
+                height: 300px;
+            }
+            
+            .photo-booth-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <div class="logo">🦅 HAWKS PHOTO BOOTH</div>
+        <div class="subtitle">Football Players & Cheerleaders</div>
+    </div>
+
+    <div class="photo-booth-container">
+        <div class="session-controls" style="margin-bottom: 20px; text-align: center;">
+            <div style="display: flex; gap: 10px; align-items: center; justify-content: center; margin-bottom: 15px; flex-wrap: wrap;">
+                <select id="sessionSelect" style="padding: 10px; border: none; border-radius: 8px; background: rgba(255,255,255,0.9); color: #333; font-size: 1rem; min-width: 200px; cursor: pointer;">
+                    <option value="">Select Session</option>
+                </select>
+                <input type="text" id="newSessionName" placeholder="New session name..." 
+                       style="padding: 10px; border: none; border-radius: 8px; background: rgba(255,255,255,0.9); color: #333; font-size: 1rem; max-width: 200px;">
+                <button id="newSessionBtn" style="padding: 10px 20px; background: #ffc107; color: #000; border: none; border-radius: 8px; font-weight: bold; cursor: pointer;">📝 Create</button>
+            </div>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button id="downloadAllBtn" style="padding: 8px 16px; background: #17a2b8; color: white; border: none; border-radius: 6px; cursor: pointer;">📥 Download All Photos</button>
+                <button id="clearSessionBtn" style="padding: 8px 16px; background: #dc3545; color: white; border: none; border-radius: 6px; cursor: pointer;">🗑️ Clear Session</button>
+                <span id="photoCount" style="padding: 8px 12px; background: rgba(255,255,255,0.2); border-radius: 6px; font-size: 0.9rem;">0 photos</span>
+            </div>
+        </div>
+        <div class="camera-section">
+            <div class="upload-options">
+                <button class="start-camera-btn" id="startCamera" style="flex-grow: 1; max-width: 400px;">📷 Start Camera</button>
+                <button class="flip-camera-btn" id="flipCameraBtn" title="Flip Camera" style="display: none;">🔄</button>
+            </div>
+            <div style="text-align: center; margin-bottom: 15px; font-size: 0.9rem; opacity: 0.8;">
+                Click "Start Camera" to begin. You may need to grant camera permissions.
+            </div>
+            <video id="video" autoplay muted playsinline style="display: none;"></video>
+            <canvas id="canvas" style="display: none; width: 100%; max-width: 640px; height: auto; border-radius: 15px; border: 4px solid #32ff32; background: #000;"></canvas>
+        </div>
+
+        <div class="controls">
+            <div class="name-input-section">
+                <div class="role-selector">
+                    <button class="role-btn active" data-role="player">Football Player</button>
+                    <button class="role-btn" data-role="cheerleader">Cheerleader</button>
+                    <button class="role-btn" data-role="fan">Hawk's Fan Base</button>
+                </div>
+                <input type="text" id="nameInput" placeholder="Enter your name" maxlength="50">
+            </div>
+            
+            <div class="countdown" id="countdown" style="display: none;"></div>
+            
+            <button class="capture-btn" id="captureBtn" disabled>📸 Take Photo</button>
+            
+            <div class="status" id="status" style="display: none;"></div>
+        </div>
+
+        <div class="photo-gallery" id="photoGallery"></div>
+    </div>
+
+    <div class="flash" id="flash"></div>
+
+    <!-- Lightbox Modal for viewing photos -->
+    <div id="lightbox" class="lightbox">
+        <div class="lightbox-content">
+            <button class="lightbox-close" onclick="closeLightbox()">Close</button>
+            <a id="lightboxDownload" class="lightbox-download" href="#" download>Download</a>
+            <img id="lightboxImg" src="" alt="Enlarged photo">
+        </div>
+    </div>
+
+    <script>
+        let stream = null;
+        let selectedRole = 'player';
+        let currentSession = localStorage.getItem('currentSession') || 'Default Session';
+        let allSessions = JSON.parse(localStorage.getItem('allSessions') || '{}');
+        let photos = allSessions[currentSession] || [];
+
+        const video = document.getElementById('video');
+        const lightbox = document.getElementById('lightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxDownload = document.getElementById('lightboxDownload');
+        const canvas = document.getElementById('canvas');
+        const ctx = canvas.getContext('2d');
+        const startCameraBtn = document.getElementById('startCamera');
+        const flipCameraBtn = document.getElementById('flipCameraBtn');
+        const captureBtn = document.getElementById('captureBtn');
+        const nameInput = document.getElementById('nameInput');
+        const countdown = document.getElementById('countdown');
+        const flash = document.getElementById('flash');
+        const status = document.getElementById('status');
+        const photoGallery = document.getElementById('photoGallery');
+        const roleButtons = document.querySelectorAll('.role-btn');
+        const sessionSelect = document.getElementById('sessionSelect');
+        const newSessionNameInput = document.getElementById('newSessionName');
+        const newSessionBtn = document.getElementById('newSessionBtn');
+        const downloadAllBtn = document.getElementById('downloadAllBtn');
+        const clearSessionBtn = document.getElementById('clearSessionBtn');
+        const photoCountSpan = document.getElementById('photoCount');
+        
+        let animationFrameId = null;
+        let facingMode = 'user'; // 'user' for front, 'environment' for back
+        
+        // --- Preload overlay images for smoother live preview ---
+        const overlayImages = {};
+        const overlaySources = {
+            player: 'player-overlay.png',
+            cheerleader: 'cheerleader-overlay.png',
+            fan: 'fan-overlay.png'
+        };
+
+        function preloadOverlays() {
+            Object.keys(overlaySources).forEach(role => {
+                const img = new Image();
+                img.src = overlaySources[role];
+                img.onload = () => {
+                    console.log(`Overlay for ${role} loaded.`);
+                    overlayImages[role] = img;
+                };
+                img.onerror = () => console.error(`Failed to load overlay for ${role}`);
+            });
+        }
+        // --- End Preloading ---
+
+        // Role selection
+        roleButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                roleButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                selectedRole = btn.dataset.role;
+            });
+        });
+
+        flipCameraBtn.addEventListener('click', () => {
+            facingMode = (facingMode === 'user') ? 'environment' : 'user';
+            startCamera(); // Re-start the camera with the new facing mode
+        });
+
+        async function drawPreview() {
+            if (video.paused || video.ended) {
+                return; // Stop the loop if video is not playing
+            }
+
+            // Match canvas drawing size to video's actual size
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            // Draw the video frame to the canvas
+            ctx.drawImage(video, 0, 0, canvas.width, canvas.height);
+            
+            // Add the overlay on top of the video frame in real-time
+            addOverlay(ctx, canvas.width, canvas.height, selectedRole, nameInput.value.trim() || "YOUR NAME");
+
+            animationFrameId = requestAnimationFrame(drawPreview);
+        }
+
+        // Set up the video listener once when the script loads.
+        video.addEventListener('loadedmetadata', () => {
+            console.log('Video metadata loaded');
+            video.play().then(() => {
+                console.log('Video playing');
+                video.style.display = 'none'; // Hide the raw video
+                canvas.style.display = 'block'; // Show the canvas with live preview
+                drawPreview(); // Start the live preview loop
+                captureBtn.disabled = false;
+                captureBtn.textContent = '📸 Take Photo';
+                showStatus('Camera ready! Enter your name and take a photo.', 'success');
+            }).catch(err => {
+                console.error('Video play error:', err);
+                showStatus('Error starting video playback', 'error');
+            });
+        });
+
+        video.addEventListener('error', (e) => {
+            console.error('Video error:', e);
+            showStatus('Video error occurred', 'error');
+        });
+
+        // Start camera
+        async function startCamera() {
+            // Stop any existing camera stream and preview loop
+            if (stream) stream.getTracks().forEach(track => track.stop());
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            console.log('Camera button clicked!');
+            showStatus('Checking camera support...', 'success');
+            
+            if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+                showStatus('Camera not supported in this browser.', 'error');
+                return;
+            }
+            
+            try {
+                showStatus('Requesting camera access...', 'success');
+                console.log('Requesting camera...');
+                
+                stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: facingMode } });
+                console.log('Camera stream received:', stream);
+                
+                video.srcObject = stream;
+                showStatus('Camera connected! Waiting for video...', 'success');
+
+                flipCameraBtn.style.display = 'inline-block'; // Show the flip button
+                
+            } catch (err) {
+                console.error('Camera error:', err);
+                let errorMessage = 'Camera error: ';
+                
+                if (err.name === 'NotAllowedError') {
+                    errorMessage += 'Camera blocked. Please enable camera in browser settings.';
+                } else if (err.name === 'NotFoundError') {
+                    errorMessage += 'No camera found on this device.';
+                } else {
+                    errorMessage += err.message || 'Unknown error occurred.';
+                }
+                
+                showStatus(errorMessage, 'error');
+            }
+        }
+
+        startCameraBtn.addEventListener('click', startCamera);
+
+        // Capture photo
+        captureBtn.addEventListener('click', async () => {
+            const name = nameInput.value.trim();
+            if (!name) {
+                showStatus('Please enter your name first!', 'error');
+                nameInput.focus();
+                return;
+            }
+
+            if (!stream) {
+                showStatus('Camera not started!', 'error');
+                return;
+            }
+            await startCountdown();
+            await takePhotoAndReview();
+        });
+        
+        function startCountdown() {
+            countdown.style.display = 'flex';
+            let count = 3;
+            
+            countdown.textContent = count;
+            
+            const countdownInterval = setInterval(() => {
+                count--;
+                if (count > 0) {
+                    countdown.textContent = count;
+                } else {
+                    clearInterval(countdownInterval);
+                    countdown.style.display = 'none';
+                    // The promise resolves here, allowing the calling function to proceed
+                }
+            }, 1000);
+            
+            // Return a promise that resolves when the countdown is finished
+            return new Promise(resolve => setTimeout(resolve, 3000));
+        }
+
+        async function takePhotoAndReview() {
+            // Flash effect
+            flash.classList.add('active');
+            setTimeout(() => flash.classList.remove('active'), 200);
+            
+            // Stop the preview loop momentarily to "freeze" the frame.
+            if (animationFrameId) cancelAnimationFrame(animationFrameId);
+
+            // The canvas already has the final image (video + overlay), so we just save it.
+            const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
+            await savePhotoData(dataUrl, false);
+            
+            showStatus('Great shot! Returning to camera...', 'success');
+            captureBtn.disabled = true;
+
+            setTimeout(() => {
+                drawPreview(); // Restart the live preview loop
+                captureBtn.disabled = false; // Re-enable the button AFTER the review.
+            }, 3000); // Shortened review time
+        }
+
+        async function savePhotoData(dataUrl, reenableButton = true) {
+            const overlayCanvas = document.createElement('canvas');
+            const overlayCtx = overlayCanvas.getContext('2d');
+            
+            // Since the overlay is now part of the live preview, the dataUrl from the
+            // canvas is already the final image. We don't need to process it again.
+            const finalDataUrl = dataUrl;
+            
+            const photoData = {
+                id: Date.now(),
+                name: nameInput.value.trim(),
+                role: selectedRole,
+                timestamp: new Date().toLocaleString(),
+                dataUrl: finalDataUrl
+            };
+
+            photos.unshift(photoData);
+            allSessions[currentSession] = photos;
+            localStorage.setItem('allSessions', JSON.stringify(allSessions));
+
+            displayPhotos();
+            populateSessionDropdown(); // Refresh dropdown with new count
+            updatePhotoCount();
+            nameInput.value = '';
+            if (reenableButton) {
+                captureBtn.disabled = false;
+            }
+            showStatus(`Photo saved for ${photoData.name}!`, 'success');
+        }
+
+        function addOverlay(ctx, width, height, role, playerName) {
+            const overlayImg = overlayImages[role];
+
+            if (overlayImg) {
+                ctx.drawImage(overlayImg, 0, 0, width, height);
+            } else {
+                console.error(`No overlay defined for role: ${role}`);
+                // Optional: Draw fallback text if image fails to load
+                ctx.fillStyle = 'red';
+                ctx.font = 'bold 24px Arial';
+                ctx.textAlign = 'center';
+                ctx.fillText(`Overlay for "${role}" not loaded`, width / 2, height / 2);
+                return; // Don't draw the name if the overlay failed
+            }
+
+            // --- You can still add text on top of your new overlay ---
+            // Example: Add player name at the bottom
+            const teamGreen = '#32ff32';
+            const nameBoxHeight = height * 0.1;
+            ctx.fillStyle = 'rgba(0, 31, 63, 0.9)';
+            ctx.fillRect(0, height - nameBoxHeight, width, nameBoxHeight);
+
+            ctx.fillStyle = teamGreen;
+            ctx.font = `bold ${Math.min(width * 0.06, 48)}px Arial`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(playerName.toUpperCase(), width / 2, height - nameBoxHeight / 2);
+        }
+
+        function displayPhotos() {
+            photoGallery.innerHTML = '';
+            photos.slice(0, 12).forEach(photo => {
+                const photoItem = document.createElement('div');
+                photoItem.className = 'photo-item';
+                photoItem.innerHTML = `
+                    <div style="position: relative;">
+                        <img src="${photo.dataUrl}" alt="${photo.name}" onclick="openLightbox('${photo.id}')" style="cursor: pointer;">
+                        <button class="delete-btn" onclick="deletePhoto(${photo.id})" title="Delete photo">×</button>
+                    </div>
+                    <div class="photo-info">
+                        <div><strong>${photo.name}</strong></div>
+                        <div>${
+                            photo.role === 'player' ? '🏈 Player' :
+                            photo.role === 'cheerleader' ? '📣 Cheerleader' :
+                            '❤️ Fan' 
+                        }</div>
+                        <div style="font-size: 0.8rem; opacity: 0.7;">${photo.timestamp}</div>
+                    </div>
+                `;
+                photoGallery.appendChild(photoItem);
+            });
+        }
+
+        function openLightbox(photoId) {
+            const photo = photos.find(p => p.id == photoId);
+            if (photo) {
+                lightboxImg.src = photo.dataUrl;
+                lightboxDownload.href = photo.dataUrl;
+                const fileName = `${currentSession}_${photo.role}_${photo.name}_${photo.id}.jpg`.replace(/[^a-zA-Z0-9._-]/g, '_');
+                lightboxDownload.download = fileName;
+                lightbox.style.display = 'flex';
+            }
+        }
+
+        function closeLightbox() {
+            lightbox.style.display = 'none';
+            lightboxImg.src = ''; // Clear image to save memory
+        }
+
+        lightbox.addEventListener('click', (e) => {
+            if (e.target === lightbox) closeLightbox();
+        });
+
+        function showStatus(message, type) {
+            status.textContent = message;
+            status.className = `status ${type}`;
+            status.style.display = 'block';
+            setTimeout(() => {
+                status.style.display = 'none';
+            }, 3000);
+        }
+
+        // Delete photo function
+        function deletePhoto(photoId) {
+            if (confirm('Are you sure you want to delete this photo?')) {
+                photos = photos.filter(photo => photo.id !== photoId);
+                allSessions[currentSession] = photos;
+                localStorage.setItem('allSessions', JSON.stringify(allSessions));
+                displayPhotos();
+                updatePhotoCount();
+                showStatus('Photo deleted successfully!', 'success');
+            }
+        }
+
+        // Enable enter key for name input
+        nameInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter' && !captureBtn.disabled) {
+                captureBtn.click();
+            }
+        });
+
+        // Session management
+        function populateSessionDropdown() {
+            sessionSelect.innerHTML = '<option value="">Select Session</option>';
+            Object.keys(allSessions).forEach(sessionName => {
+                const option = document.createElement('option');
+                option.value = sessionName;
+                option.textContent = `${sessionName} (${allSessions[sessionName].length} photos)`;
+                if (sessionName === currentSession) {
+                    option.selected = true;
+                }
+                sessionSelect.appendChild(option);
+            });
+        }
+
+        sessionSelect.addEventListener('change', () => {
+            const selectedSession = sessionSelect.value;
+            if (selectedSession && selectedSession !== currentSession) {
+                currentSession = selectedSession;
+                localStorage.setItem('currentSession', currentSession);
+                photos = allSessions[currentSession] || [];
+                displayPhotos();
+                updatePhotoCount();
+                showStatus(`Switched to session: ${currentSession}`, 'success');
+            }
+        });
+
+        newSessionBtn.addEventListener('click', () => {
+            const sessionName = newSessionNameInput.value.trim();
+            if (!sessionName) {
+                showStatus('Please enter a session name!', 'error');
+                newSessionNameInput.focus();
+                return;
+            }
+            
+            if (allSessions[sessionName]) {
+                showStatus('Session already exists! Select it from dropdown.', 'error');
+                return;
+            }
+            
+            currentSession = sessionName;
+            localStorage.setItem('currentSession', currentSession);
+            photos = [];
+            allSessions[currentSession] = photos;
+            localStorage.setItem('allSessions', JSON.stringify(allSessions));
+            populateSessionDropdown();
+            displayPhotos();
+            updatePhotoCount();
+            showStatus(`New session "${sessionName}" created!`, 'success');
+            newSessionNameInput.value = '';
+        });
+
+        downloadAllBtn.addEventListener('click', () => {
+            if (photos.length === 0) {
+                showStatus('No photos to download!', 'error');
+                return;
+            }
+            
+            downloadAllPhotos();
+        });
+
+        clearSessionBtn.addEventListener('click', () => {
+            if (photos.length === 0) {
+                showStatus('No photos to clear!', 'error');
+                return;
+            }
+            
+            if (confirm(`Clear all ${photos.length} photos from "${currentSession}"?`)) {
+                photos = [];
+                allSessions[currentSession] = photos;
+                localStorage.setItem('allSessions', JSON.stringify(allSessions));
+                populateSessionDropdown();
+                displayPhotos();
+                updatePhotoCount();
+                showStatus('Session cleared!', 'success');
+            }
+        });
+
+        function downloadAllPhotos() {
+            showStatus('Preparing download...', 'success');
+            
+            photos.forEach((photo, index) => {
+                setTimeout(() => {
+                    const link = document.createElement('a');
+                    const fileName = `${currentSession}_${photo.role}_${photo.name}_${photo.id}.jpg`.replace(/[^a-zA-Z0-9._-]/g, '_');
+                    link.download = fileName;
+                    link.href = photo.dataUrl;
+                    link.click();
+                    
+                    if (index === photos.length - 1) {
+                        showStatus(`Downloaded ${photos.length} photos!`, 'success');
+                    }
+                }, index * 500); // Stagger downloads to avoid browser blocking
+            });
+        }
+
+        function updatePhotoCount() {
+            photoCountSpan.textContent = `${photos.length} photo${photos.length !== 1 ? 's' : ''}`;
+        }
+
+        // Initialize sessions and load photos on page load
+        if (!allSessions[currentSession]) {
+            allSessions[currentSession] = [];
+            localStorage.setItem('allSessions', JSON.stringify(allSessions));
+        }
+        populateSessionDropdown();
+        displayPhotos();
+        preloadOverlays(); // Preload images on startup
+        updatePhotoCount();
+
+        // Cleanup on page unload
+        window.addEventListener('beforeunload', () => {
+            if (stream) {
+                stream.getTracks().forEach(track => track.stop());
+            }
+        });
+    </script>
+</body>
+</html>
